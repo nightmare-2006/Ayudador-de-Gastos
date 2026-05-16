@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ayudador de Gastos</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="app">
+
+    <!-- Encabezado -->
+    <header class="header">
+      <div>
+        <h1>Ayudador de Gastos</h1>
+        <p>Control personal de ingresos, compras y gastos cotidianos</p>
+      </div>
+    </header>
+
+    <!-- Pantalla de configuración inicial -->
+    <section id="pantallaInicio" class="pantalla activa">
+      <div class="card principal">
+        <h2>Configurar ingresos</h2>
+        <p class="texto-suave">
+          Antes de comenzar, registra tu ingreso mensual para calcular si tus gastos son rentables.
+        </p>
+
+        <div class="formulario">
+          <label for="ingresoMensual">Ingreso mensual fijo</label>
+          <input type="number" id="ingresoMensual" placeholder="Ejemplo: 3000" />
+
+          <label for="ingresoExtra">Ingreso extra opcional</label>
+          <input type="number" id="ingresoExtra" placeholder="Ejemplo: 500" />
+
+          <button onclick="guardarIngresos()">Guardar configuración</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Menú principal -->
+
+<section id="menuPrincipal" class="pantalla">
+
+  <div class="bienvenida-menu">
+    <div>
+      <h2>Menú principal</h2>
+      <p>Selecciona qué deseas registrar o revisar hoy.</p>
+    </div>
+
+    <div class="mini-resumen">
+      <span>Ingreso total</span>
+      <strong id="menuIngresoTotal">0 Bs</strong>
+    </div>
+  </div>
+
+  <div class="grid-menu">
+
+    <div class="menu-card compras-card" onclick="mostrarSeccion('compras')">
+      <div class="menu-icono">🛒</div>
+      <div>
+        <h3>Compras</h3>
+        <p>Añadir objetos, guardar productos, editar precios y calcular el total de compra.</p>
+      </div>
+      <span class="flecha">›</span>
+    </div>
+
+    <div class="menu-card gastos-card" onclick="mostrarSeccion('gastos')">
+      <div class="menu-icono">💸</div>
+      <div>
+        <h3>Gastos cotidianos</h3>
+        <p>Registrar salidas, comida ocasional, transporte, caprichos y gastos del día a día.</p>
+      </div>
+      <span class="flecha">›</span>
+    </div>
+
+    <div class="menu-card ingresos-card" onclick="mostrarSeccion('ingresos')">
+      <div class="menu-icono">💰</div>
+      <div>
+        <h3>Registro de ingresos</h3>
+        <p>Ver o modificar el ingreso mensual, ingresos extras y configuración inicial.</p>
+      </div>
+      <span class="flecha">›</span>
+    </div>
+
+    <div class="menu-card resumen-card-menu" onclick="mostrarSeccion('resumen')">
+      <div class="menu-icono">📊</div>
+      <div>
+        <h3>Resumen mensual</h3>
+        <p>Revisar ingresos, gastos, dinero restante, gráfico y alertas financieras.</p>
+      </div>
+      <span class="flecha">›</span>
+    </div>
+
+  </div>
+
+</section>
+
+    <!-- Sección Compras -->
+<section id="compras" class="pantalla">
+
+  <div class="barra-superior">
+    <div>
+      <h2>Compras</h2>
+      <p class="texto-suave">Añade productos, guarda precios frecuentes y calcula el total de compra.</p>
+    </div>
+
+    <button class="btn-secundario" onclick="volverMenu()">Volver</button>
+  </div>
+
+  <div class="compras-layout">
+
+    <!-- Panel añadir objeto -->
+    <div class="card">
+      <h3>Añadir objeto</h3>
+
+      <div class="formulario">
+
+        <label for="nombreProducto">Nombre del producto</label>
+        <input 
+          type="text" 
+          id="nombreProducto" 
+          placeholder="Ejemplo: Agua" 
+          list="productosGuardadosLista"
+          oninput="autocompletarPrecioProducto()"
+        >
+
+        <datalist id="productosGuardadosLista"></datalist>
+
+        <label for="precioProducto">Precio en Bs</label>
+        <input type="number" id="precioProducto" placeholder="Ejemplo: 20">
+
+        <label for="cantidadProducto">Cantidad</label>
+
+        <div class="cantidad-control">
+          <button type="button" onclick="cambiarCantidadProducto(-1)">−</button>
+          <input type="number" id="cantidadProducto" value="1" min="1">
+          <button type="button" onclick="cambiarCantidadProducto(1)">+</button>
+        </div>
+
+        <button onclick="agregarProductoCompra()">Añadir objeto</button>
+
+      </div>
+    </div>
+
+    <!-- Panel total -->
+    <div class="card total-compra-card">
+      <h3>Total de compra</h3>
+
+      <div class="total-grande" id="totalCompraGrande">0 Bs</div>
+
+      <p class="texto-suave">
+        Este total se actualiza automáticamente según los productos añadidos.
+      </p>
+
+      <button onclick="guardarCompraComoGasto()">Guardar compra como gasto</button>
+      <button class="btn-secundario" onclick="vaciarCompraActual()">Vaciar compra</button>
+    </div>
+
+  </div>
+
+  <!-- Lista compra actual -->
+  <div class="card">
+    <div class="titulo-con-accion">
+      <div>
+        <h3>Lista de compra actual</h3>
+        <p class="texto-suave">Productos que se sumarán al total de esta compra.</p>
+      </div>
+
+      <strong id="totalCompra">0 Bs</strong>
+    </div>
+
+    <div id="listaCompras" class="lista"></div>
+  </div>
+
+  <!-- Productos guardados -->
+  <div class="card">
+    <div class="titulo-con-accion">
+      <div>
+        <h3>Productos guardados</h3>
+        <p class="texto-suave">Productos frecuentes para no registrarlos desde cero cada vez.</p>
+      </div>
+
+      <input 
+        type="text" 
+        id="buscarProductoGuardado" 
+        class="input-busqueda"
+        placeholder="Buscar producto..."
+        oninput="renderizarProductosGuardados()"
+      >
+    </div>
+
+    <div id="productosGuardados" class="lista"></div>
+  </div>
+
+  <!-- Historial de compras -->
+  <div class="card">
+    <h3>Historial de compras realizadas</h3>
+    <p class="texto-suave">Cada compra guardada aparecerá aquí como registro.</p>
+
+    <div id="historialCompras" class="lista"></div>
+  </div>
+
+</section>
+
+    <!-- Sección Gastos cotidianos -->
+<section id="gastos" class="pantalla">
+
+  <div class="barra-superior">
+    <div>
+      <h2>Gastos cotidianos</h2>
+      <p class="texto-suave">
+        Registra salidas, comida ocasional, transporte, caprichos y gastos del día a día.
+      </p>
+    </div>
+
+    <button class="btn-secundario" onclick="volverMenu()">Volver</button>
+  </div>
+
+  <div class="gastos-layout">
+
+    <!-- Panel añadir gasto -->
+    <div class="card">
+      <h3>Añadir gasto</h3>
+
+      <div class="formulario">
+
+        <label for="nombreGasto">Nombre del gasto</label>
+        <input 
+          type="text" 
+          id="nombreGasto" 
+          placeholder="Ejemplo: Taxi, hamburguesa, salida"
+        >
+
+        <label for="montoGasto">Monto en Bs</label>
+        <input 
+          type="number" 
+          id="montoGasto" 
+          placeholder="Ejemplo: 25"
+        >
+
+        <label for="categoriaGasto">Categoría</label>
+        <select id="categoriaGasto">
+          <option value="Comida">Comida</option>
+          <option value="Transporte">Transporte</option>
+          <option value="Salidas">Salidas</option>
+          <option value="Caprichos">Caprichos</option>
+          <option value="Suscripciones">Suscripciones</option>
+          <option value="Salud">Salud</option>
+          <option value="Vivienda">Vivienda</option>
+          <option value="Compras">Compras</option>
+          <option value="Otros">Otros</option>
+        </select>
+
+        <label for="metodoPagoGasto">Método de pago</label>
+        <select id="metodoPagoGasto">
+          <option value="Efectivo">Efectivo</option>
+          <option value="Tarjeta débito">Tarjeta débito</option>
+          <option value="Tarjeta crédito">Tarjeta crédito</option>
+          <option value="QR">QR</option>
+          <option value="Transferencia">Transferencia</option>
+          <option value="Otro">Otro</option>
+        </select>
+
+        <label for="fechaGasto">Fecha</label>
+        <input type="date" id="fechaGasto">
+
+        <label for="notaGasto">Nota opcional</label>
+        <textarea 
+          id="notaGasto" 
+          rows="3" 
+          placeholder="Ejemplo: gasto en almuerzo, paseo, compra pequeña..."
+        ></textarea>
+
+        <button onclick="agregarGasto()">Guardar gasto</button>
+
+      </div>
+    </div>
+
+    <!-- Panel resumen rápido -->
+    <div class="card total-gastos-card">
+      <h3>Total gastos cotidianos</h3>
+
+      <div class="total-grande" id="totalGastosCotidianos">0 Bs</div>
+
+      <p class="texto-suave">
+        Este total considera los gastos registrados en esta sección.
+      </p>
+
+      <div class="mini-datos-gastos">
+        <div>
+          <span>Cantidad de gastos</span>
+          <strong id="cantidadGastosCotidianos">0</strong>
+        </div>
+
+        <div>
+          <span>Promedio por gasto</span>
+          <strong id="promedioGastosCotidianos">0 Bs</strong>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Filtros -->
+  <div class="card">
+    <div class="titulo-con-accion">
+      <div>
+        <h3>Filtros del historial</h3>
+        <p class="texto-suave">
+          Puedes buscar gastos por categoría, fecha o nombre.
+        </p>
+      </div>
+
+      <button class="btn-secundario" onclick="limpiarFiltrosGastos()">Limpiar filtros</button>
+    </div>
+
+    <div class="filtros-gastos">
+
+      <div>
+        <label for="buscarGastoTexto">Buscar gasto</label>
+        <input 
+          type="text" 
+          id="buscarGastoTexto" 
+          placeholder="Ejemplo: taxi"
+          oninput="renderizarGastos()"
+        >
+      </div>
+
+      <div>
+        <label for="filtroCategoriaGasto">Categoría</label>
+        <select id="filtroCategoriaGasto" onchange="renderizarGastos()">
+          <option value="Todas">Todas</option>
+          <option value="Comida">Comida</option>
+          <option value="Transporte">Transporte</option>
+          <option value="Salidas">Salidas</option>
+          <option value="Caprichos">Caprichos</option>
+          <option value="Suscripciones">Suscripciones</option>
+          <option value="Salud">Salud</option>
+          <option value="Vivienda">Vivienda</option>
+          <option value="Compras">Compras</option>
+          <option value="Otros">Otros</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="filtroFechaGasto">Fecha</label>
+        <input 
+          type="date" 
+          id="filtroFechaGasto"
+          onchange="renderizarGastos()"
+        >
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Historial -->
+  <div class="card">
+    <div class="titulo-con-accion">
+      <div>
+        <h3>Historial de gastos cotidianos</h3>
+        <p class="texto-suave">
+          Aquí se muestran los gastos registrados, ordenados del más reciente al más antiguo.
+        </p>
+      </div>
+
+      <strong id="totalHistorialGastos">0 Bs</strong>
+    </div>
+
+    <div id="historialGastos" class="lista"></div>
+  </div>
+
+</section>
+
+   <!-- Sección Registro de ingresos -->
+<section id="ingresos" class="pantalla">
+
+  <div class="barra-superior">
+    <div>
+      <h2>Registro de ingresos</h2>
+      <p class="texto-suave">
+        Configura tu ingreso mensual fijo y registra ingresos extras cuando aparezcan.
+      </p>
+    </div>
+
+    <button class="btn-secundario" onclick="volverMenu()">Volver</button>
+  </div>
+
+  <div class="ingresos-layout">
+
+    <!-- Ingreso mensual fijo -->
+    <div class="card">
+      <h3>Ingreso mensual fijo</h3>
+
+      <p class="texto-suave">
+        Este es el dinero base que recibes normalmente cada mes.
+      </p>
+
+      <div class="formulario">
+        <label for="editarIngresoMensual">Ingreso mensual en Bs</label>
+        <input 
+          type="number" 
+          id="editarIngresoMensual" 
+          placeholder="Ejemplo: 3000"
+        >
+
+        <button onclick="actualizarIngresoMensual()">
+          Actualizar ingreso mensual
+        </button>
+      </div>
+    </div>
+
+    <!-- Total de ingresos -->
+    <div class="card total-ingresos-card">
+      <h3>Total de ingresos</h3>
+
+      <div class="total-grande" id="totalIngresosVista">0 Bs</div>
+
+      <div class="mini-datos-gastos">
+        <div>
+          <span>Ingreso mensual fijo</span>
+          <strong id="vistaIngresoMensual">0 Bs</strong>
+        </div>
+
+        <div>
+          <span>Ingresos extras</span>
+          <strong id="vistaIngresosExtras">0 Bs</strong>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Añadir ingreso extra -->
+  <div class="card">
+    <h3>Añadir ingreso extra</h3>
+
+    <p class="texto-suave">
+      Registra dinero adicional como bonos, trabajos ocasionales, ventas, regalos u otros ingresos.
+    </p>
+
+    <div class="formulario">
+
+      <label for="nombreIngresoExtra">Nombre del ingreso extra</label>
+      <input 
+        type="text" 
+        id="nombreIngresoExtra" 
+        placeholder="Ejemplo: Trabajo extra, venta, bono"
+      >
+
+      <label for="montoIngresoExtra">Monto en Bs</label>
+      <input 
+        type="number" 
+        id="montoIngresoExtra" 
+        placeholder="Ejemplo: 250"
+      >
+
+      <label for="fechaIngresoExtra">Fecha</label>
+      <input type="date" id="fechaIngresoExtra">
+
+      <label for="notaIngresoExtra">Nota opcional</label>
+      <textarea 
+        id="notaIngresoExtra" 
+        rows="3" 
+        placeholder="Ejemplo: ingreso por venta de producto"
+      ></textarea>
+
+      <button onclick="agregarIngresoExtra()">
+        Guardar ingreso extra
+      </button>
+
+    </div>
+  </div>
+
+  <!-- Historial ingresos extras -->
+  <div class="card">
+    <div class="titulo-con-accion">
+      <div>
+        <h3>Historial de ingresos extras</h3>
+        <p class="texto-suave">
+          Aquí aparecen todos los ingresos adicionales registrados.
+        </p>
+      </div>
+
+      <strong id="totalHistorialIngresosExtras">0 Bs</strong>
+    </div>
+
+    <div id="historialIngresosExtras" class="lista"></div>
+  </div>
+
+</section>
+    <!-- Panel ingreso mensual -->
+    <div class="card">
+      <h3>Ingreso mensual fijo</h3>
+
+      <p class="texto-suave">
+        Este es el ingreso base que recibes cada mes.
+      </p>
+
+      <div class="formulario">
+        <label for="editarIngresoMensual">Ingreso mensual en Bs</label>
+        <input type="number" id="editarIngresoMensual" placeholder="Ejemplo: 3000">
+
+        <button onclick="actualizarIngresoMensual()">Actualizar ingreso mensual</button>
+      </div>
+    </div>
+
+    <!-- Panel total ingresos -->
+    <div class="card total-ingresos-card">
+      <h3>Total de ingresos</h3>
+
+      <div class="total-grande" id="totalIngresosVista">0 Bs</div>
+
+      <div class="mini-datos-gastos">
+        <div>
+          <span>Ingreso mensual fijo</span>
+          <strong id="vistaIngresoMensual">0 Bs</strong>
+        </div>
+
+        <div>
+          <span>Ingresos extras</span>
+          <strong id="vistaIngresosExtras">0 Bs</strong>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Añadir ingreso extra -->
+  <div class="card">
+    <h3>Añadir ingreso extra</h3>
+
+    <p class="texto-suave">
+      Registra dinero adicional como bonos, trabajos ocasionales, ventas, regalos o cualquier ingreso fuera del sueldo mensual.
+    </p>
+
+    <div class="formulario">
+
+      <label for="nombreIngresoExtra">Nombre del ingreso extra</label>
+      <input 
+        type="text" 
+        id="nombreIngresoExtra" 
+        placeholder="Ejemplo: Trabajo extra, venta, bono"
+      >
+
+      <label for="montoIngresoExtra">Monto en Bs</label>
+      <input 
+        type="number" 
+        id="montoIngresoExtra" 
+        placeholder="Ejemplo: 250"
+      >
+
+      <label for="fechaIngresoExtra">Fecha</label>
+      <input type="date" id="fechaIngresoExtra">
+
+      <label for="notaIngresoExtra">Nota opcional</label>
+      <textarea 
+        id="notaIngresoExtra" 
+        rows="3" 
+        placeholder="Ejemplo: ingreso por venta de producto"
+      ></textarea>
+
+      <button onclick="agregarIngresoExtra()">Guardar ingreso extra</button>
+
+    </div>
+  </div>
+
+  <!-- Historial ingresos extras -->
+  <div class="card">
+    <div class="titulo-con-accion">
+      <div>
+        <h3>Historial de ingresos extras</h3>
+        <p class="texto-suave">
+          Aquí aparecen todos los ingresos adicionales registrados.
+        </p>
+      </div>
+
+      <strong id="totalHistorialIngresosExtras">0 Bs</strong>
+    </div>
+
+    <div id="historialIngresosExtras" class="lista"></div>
+  </div>
+
+</section>
+
+    <!-- Sección Resumen mensual -->
+<section id="resumen" class="pantalla">
+
+  <div class="barra-superior">
+    <div>
+      <h2>Resumen mensual</h2>
+      <p class="texto-suave">
+        Revisa tus ingresos, gastos, dinero restante, categorías y alertas financieras.
+      </p>
+    </div>
+
+    <button class="btn-secundario" onclick="volverMenu()">Volver</button>
+  </div>
+
+  <!-- Tarjetas principales -->
+  <div class="resumen-grid">
+
+    <div class="card resumen-card">
+      <span>Total ingresos</span>
+      <strong id="resumenIngresos">0 Bs</strong>
+      <small>Ingreso mensual + extras</small>
+    </div>
+
+    <div class="card resumen-card">
+      <span>Total gastos</span>
+      <strong id="resumenGastos">0 Bs</strong>
+      <small>Compras + gastos cotidianos</small>
+    </div>
+
+    <div class="card resumen-card">
+      <span>Dinero restante</span>
+      <strong id="resumenRestante">0 Bs</strong>
+      <small>Disponible estimado</small>
+    </div>
+
+    <div class="card resumen-card">
+      <span>Porcentaje gastado</span>
+      <strong id="resumenPorcentaje">0%</strong>
+      <small>Uso del ingreso total</small>
+    </div>
+
+  </div>
+
+  <!-- Estado financiero -->
+  <div class="card">
+    <h3>Estado financiero</h3>
+    <div id="alertaFinanciera" class="alerta"></div>
+  </div>
+
+  <!-- Barra de progreso -->
+  <div class="card">
+    <div class="titulo-con-accion">
+      <div>
+        <h3>Progreso de gastos</h3>
+        <p class="texto-suave">
+          Esta barra muestra qué parte de tus ingresos ya fue gastada.
+        </p>
+      </div>
+
+      <strong id="resumenPorcentajeBarra">0%</strong>
+    </div>
+
+    <div class="grafico-barra">
+      <div id="barraGasto" class="barra-gasto"></div>
+    </div>
+  </div>
+
+  <!-- Gráfico por categorías -->
+  <div class="card">
+    <div class="titulo-con-accion">
+      <div>
+        <h3>Gráfico por categorías</h3>
+        <p class="texto-suave">
+          Aquí se muestra cuánto se ha gastado en cada categoría.
+        </p>
+      </div>
+
+      <strong id="totalCategoriasResumen">0 Bs</strong>
+    </div>
+
+    <div id="graficoCategorias" class="grafico-categorias"></div>
+  </div>
+
+  <!-- Últimos movimientos -->
+  <div class="card">
+    <div class="titulo-con-accion">
+      <div>
+        <h3>Últimos movimientos</h3>
+        <p class="texto-suave">
+          Gastos registrados recientemente.
+        </p>
+      </div>
+    </div>
+
+    <div id="ultimosMovimientos" class="lista"></div>
+  </div>
+
+</section>
+
+  <script src="app.js"></script>
+</body>
+</html>
